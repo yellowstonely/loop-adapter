@@ -1,0 +1,43 @@
+# Experiment plan
+
+The question: **does running a frozen model's middle layers more than once, through a small trained
+adapter, make it better at multi-step math, and is that better than spending the same compute on
+longer answers?**
+
+## Arms (every comparison uses all of them)
+
+| Arm | What runs | Why it is there |
+|---|---|---|
+| stock | the frozen base model, T = 1 | the starting point |
+| control | the same LoRA, trained the same way, T = 1, no loop | separates "the loop helps" from "the extra LoRA helps" |
+| loop T = 2 | loop adapter, 2 passes of the core | |
+| loop T = 3 | loop adapter, 3 passes of the core | |
+| more tokens | stock with a larger answer budget | compute-matched: is looping better than thinking longer? |
+
+`relative_compute` in each `summary.json` is answer tokens times layer applications per token,
+in units of the stock model, so arms can be compared at equal compute.
+
+## Data
+
+Self-distilled: the stock model's own correct solutions to GSM8K-train and MATH-train problems
+(`scripts/gen_traces.py`, rejection sampling, k = 4). No outside teacher, so any gain cannot
+come from distilling a stronger model.
+
+## Evaluation
+
+GSM8K test (1,319) and MATH-500, greedy, non-thinking mode, 1,024 new tokens. Three training
+seeds per arm. We report the mean and the spread over seeds, and a paired test against the
+control on the same problems.
+
+## Ablations
+
+1. **Which layers to loop.** Middle third vs last third, at the same number of looped layers.
+   Inkling 2 Mini's trained-from-scratch ablation favoured the middle; does that hold for a retrofit?
+2. **Model size.** Qwen3-0.6B, 1.7B and 4B on one 16 GB GPU, then one larger model on a rented GPU.
+3. **Gate learning rate.** 1x vs 20x on the gates (the looped-Qwen v3.1 failure: gates stayed ~1.5% open).
+
+## Stages
+
+1. Qwen3-1.7B, one seed, all arms: debug the pipeline end to end.
+2. Qwen3-0.6B / 1.7B / 4B, three seeds, all arms, plus the layer ablation at 1.7B.
+3. One cloud point (an 8B dense model or Qwen4-35B-A3B on a single 80 GB GPU), only if stage 2 shows a signal or a clean null worth confirming at scale.

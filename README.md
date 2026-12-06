@@ -1,0 +1,85 @@
+# loop-adapter
+
+Retrofit **recurrent depth** onto a frozen Hugging Face language model. A small trained adapter
+lets the model run its middle layers more than once per token, with the number of passes `T`
+chosen at run time.
+
+```
+tokens ─► prelude (run once) ─► a ─► core ─► s₀ ─► entry(a, s₀) ─► core+LoRA ─► s₁ ─► … ─► coda ─► logits
+                                     └ pass 0: the stock model ┘   └────── extra passes p = 1 … T−1 ──────┘
+```
+
+Status: **early**. The library and tests are done; experiments are in progress (see
+[docs/PLAN.md](docs/PLAN.md)). No results are claimed yet.
+
+## The adapter
+
+Before each extra pass, a **workspace entry** builds the core's input from the anchor `a` (the
+prelude's output, computed once) and the last state `s`:
+
+```
+ŝ   = RMSNorm(s) rescaled to a's RMS
+x_p = a + tanh(g_s) ⊙ (ŝ − a) + g_m ⊙ ([RMSNorm(s); RMSNorm(a)] · A · B)
+```
+
+- `g_s`, `g_m` are per-channel gates of shape `(d,)`, initialised to **zero**.
+  `A` is `(2d, r)` and `B` is `(r, d)` with `r = 64`.
+- With zero gates `x_p = a`, so every pass repeats pass 0: **at init the looped model returns
+  the stock model's logits bit for bit, for every T** (tested).
+- Extra passes share one LoRA on the core (rank 16); the coda gets its own LoRA, active only when `T > 1`.
+- The base weights never change. With a KV cache, every pass of every core layer gets its own cache slot.
+
+Training (`loop_adapter/train.py`): `T` is drawn from {2, 3} with `P(T=2) = 0.65`; the loss is
+cross-entropy on the response, plus `0.2 · KL(p_stock ‖ p_T)`, plus an optional margin hinge.
+The gates train at 20× the entry's learning rate, because Adam moves a zero-initialised weight by
+only about one learning rate per step.
+
+## Use
+
+```bash
+pip install -e ".[eval,dev]"
+pytest -q                                            # 20 tests on a tiny random Qwen3
+
+python scripts/gen_traces.py --model Qwen/Qwen3-1.7B --out data/qwen3-1.7b.jsonl   # needs vllm
+python -m loop_adapter.train --model Qwen/Qwen3-1.7B --data data/qwen3-1.7b.jsonl --core 10-18 --out runs/loop
+python -m loop_adapter.train ... --control --out runs/control                       # same LoRA, no loop
+python -m loop_adapter.evaluate --model Qwen/Qwen3-1.7B --adapter runs/loop/final --T 3 --bench gsm8k --out runs/eval
+```
+
+```python
+from transformers import AutoModelForCausalLM
+from loop_adapter import LoopConfig, LoopedModel
+
+base = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3-1.7B")
+model = LoopedModel(base, LoopConfig(core_start=10, core_end=18))
+logits = model(input_ids, T=3)
+```
+
+Tested with Qwen3 on `transformers` 5.x. Llama-style models with `model.model.layers` should work
+but are not tested yet.
+
+## What this repo adds
+
+The idea is not new. This repo's goal is a small, readable implementation and **careful evidence**:
+
+- every comparison includes the **same LoRA at one pass**, so a gain from the extra parameters is not
+  read as a gain from looping;
+- a **compute-matched** baseline (the stock model with a longer answer budget);
+- three seeds, full test sets, and paired tests;
+- ablations on which layers to loop, model size and the gate learning rate.
+
+## Prior work
+
+- **Inkling 2 Mini** (Thinking Machines, 2026): a 26.4B mixture of experts trained looped from the
+  start; layers 7–18 of 24 run three times, with a gated message from the previous pass that starts closed.
+- **Looped Qwen3.8-27B and looped DeepSeek-V4.1-Flash** (Jason Titus, 2026;
+  [loopedqwen](https://github.com/jasontitus/loopedqwen), [mlx-stq-trainer](https://github.com/jasontitus/mlx-stq-trainer)):
+  the gated workspace entry and training recipe this repo reimplements in plain PyTorch.
+- **Huginn** (Geiping et al., 2025): prelude / recurrent core / coda, re-reading the prelude's output every pass.
+- **Ouro** (Zhu et al., 2025) and the **Universal Transformer** (Dehghani et al., 2019).
+- **Flamingo** (Alayrac et al., 2022): zero-initialised `tanh` gates to add layers to a frozen model.
+- **LoRA** (Hu et al., 2021).
+
+## License
+
+MIT.
