@@ -1,0 +1,16 @@
+{
+ "model": "Qwen/Qwen3-1.7B",
+ "adapter": null,
+ "T": 1,
+ "bench": "gsm8k",
+ "n": 1319,
+ "accuracy": 0.8294162244124337,
+ "mean_tokens": 302.94389689158453,
+ "capped": 8,
+ "layer_applications_per_token": 28,
+ "relative_compute": 302.94389689158453,
+ "max_new_tokens": 1024,
+ "temperature": 0.0,
+ "seed": 0,
+ "seconds": 655
+}

@@ -1,0 +1,16 @@
+{
+ "model": "Qwen/Qwen3-1.7B",
+ "adapter": null,
+ "T": 1,
+ "bench": "math500",
+ "n": 500,
+ "accuracy": 0.656,
+ "mean_tokens": 607.89,
+ "capped": 121,
+ "layer_applications_per_token": 28,
+ "relative_compute": 607.89,
+ "max_new_tokens": 1024,
+ "temperature": 0.0,
+ "seed": 0,
+ "seconds": 459
+}

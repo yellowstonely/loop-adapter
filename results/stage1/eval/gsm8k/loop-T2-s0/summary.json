@@ -1,0 +1,16 @@
+{
+ "model": "Qwen/Qwen3-1.7B",
+ "adapter": "runs/Qwen3-1.7B/loop-s0/final",
+ "T": 2,
+ "bench": "gsm8k",
+ "n": 1319,
+ "accuracy": 0.8286580742987112,
+ "mean_tokens": 300.5087187263078,
+ "capped": 6,
+ "layer_applications_per_token": 36,
+ "relative_compute": 386.36835264811003,
+ "max_new_tokens": 1024,
+ "temperature": 0.0,
+ "seed": 0,
+ "seconds": 872
+}
