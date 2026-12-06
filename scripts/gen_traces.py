@@ -67,7 +67,7 @@ def main():
         items = [it for it in items if student.get(it["question"] + PROMPT_SUFFIX, 0.0) <= a.max_pass]
         print(json.dumps({"hard_problems": len(items)}))
     items = items[:a.limit] if a.limit else items
-    llm = LLM(a.model, gpu_memory_utilization=a.gpu_mem, seed=a.seed, max_model_len=2048)
+    llm = LLM(a.model, gpu_memory_utilization=a.gpu_mem, seed=a.seed, max_model_len=a.max_tokens + 512)
     tok = llm.get_tokenizer()
     kw = {"enable_thinking": False} if "qwen3" in a.model.lower() else {}
     prompts = [tok.apply_chat_template([{"role": "user", "content": it["question"] + PROMPT_SUFFIX}],

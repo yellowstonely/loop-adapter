@@ -18,7 +18,7 @@ mkdir -p data $OUT
 
 [ -f data/$TAG.jsonl ] || $GEN_PY scripts/gen_traces.py --model "$MODEL" --out data/$TAG.jsonl
 [ -f data/$TTAG-hard-for-$TAG.jsonl ] || $GEN_PY scripts/gen_traces.py --model "$TEACHER" \
-  --hard-for data/$TAG.jsonl --max-pass 0.75 --max-tokens 2048 --out data/$TTAG-hard-for-$TAG.jsonl
+  --hard-for data/$TAG.jsonl --max-pass 0.75 --max-tokens 1536 --out data/$TTAG-hard-for-$TAG.jsonl
 
 DATA=data/$TTAG-hard-for-$TAG.jsonl
 python -m loop_adapter.train --model "$MODEL" --data $DATA --core $CORE --seed $SEED --lam-kl 0 $TRAIN_ARGS \
