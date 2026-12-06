@@ -95,14 +95,17 @@ class LoRALinear(nn.Module):
         a = torch.empty(base.in_features, rank)
         bound = 1.0 / math.sqrt(base.in_features)
         a.uniform_(-bound, bound, generator=generator)
-        self.lora_A = nn.Parameter(a.to(base.weight.dtype))  # (in, r)
-        self.lora_B = nn.Parameter(torch.zeros(rank, base.out_features, dtype=base.weight.dtype))  # (r, out), zero init
+        w = getattr(base, "weight", None)
+        # a quantized layer stores packed integers: keep the LoRA in its compute dtype instead
+        dtype = w.dtype if w is not None and w.dtype.is_floating_point else getattr(base, "compute_dtype", torch.bfloat16)
+        self.lora_A = nn.Parameter(a.to(dtype))  # (in, r)
+        self.lora_B = nn.Parameter(torch.zeros(rank, base.out_features, dtype=dtype))  # (r, out), zero init
         self.active = False
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         y = self.base(x)
         if self.active:
-            y = y + (x @ self.lora_A) @ self.lora_B * self.scale
+            y = y + ((x.to(self.lora_A.dtype) @ self.lora_A) @ self.lora_B * self.scale).to(y.dtype)
         return y
 
 
@@ -111,8 +114,13 @@ def _wrap_lora(layer: nn.Module, cfg: LoopConfig, gen: torch.Generator) -> list[
     wrapped = []
     for name, module in list(layer.named_modules()):
         for child_name, child in list(module.named_children()):
-            if isinstance(child, nn.Linear) and child_name in cfg.lora_targets:
-                lora = LoRALinear(child, cfg.lora_rank, cfg.lora_alpha, gen).to(child.weight.device)
+            # nn.Linear, or a quantized replacement that keeps in_features / out_features
+            linear_like = isinstance(child, nn.Linear) or (
+                hasattr(child, "in_features") and hasattr(child, "out_features"))
+            if linear_like and child_name in cfg.lora_targets:
+                dev = next(child.parameters(), torch.empty(0)).device
+                lora = LoRALinear(child, cfg.lora_rank, cfg.lora_alpha, gen)
+                lora.lora_A.data, lora.lora_B.data = lora.lora_A.data.to(dev), lora.lora_B.data.to(dev)
                 setattr(module, child_name, lora)
                 wrapped.append(lora)
     return wrapped

@@ -35,9 +35,17 @@ control on the same problems.
    Inkling 2 Mini's trained-from-scratch ablation favoured the middle; does that hold for a retrofit?
 2. **Model size.** Qwen3-0.6B, 1.7B and 4B on one 16 GB GPU, then one larger model on a rented GPU.
 3. **Gate learning rate.** 1x vs 20x on the gates (the looped-Qwen v3.1 failure: gates stayed ~1.5% open).
+4. **Quantized base ("quantization rescue").** Train the adapter on the BF16 model, then attach it unchanged
+   to a 4-bit and a 3-bit copy of the same model (bitsandbytes / HQQ inside transformers, or EXL3).
+   Arms: BF16 stock, quantized stock, quantized + control LoRA, quantized + loop T = 2 / 3.
+   Question: does the loop recover accuracy lost to quantization beyond what the extra LoRA does?
+   Looped Qwen3.8-27B reported a lower KL to the 8-bit model on a 1.76-bit ternary base (0.217 to 0.160),
+   but only 8/18 to 9/18 on the task. Sub-2-bit is skipped for 0.6B to 4B models, which lose most of
+   their math ability there.
 
 ## Stages
 
 1. Qwen3-1.7B, one seed, all arms: debug the pipeline end to end.
 2. Qwen3-0.6B / 1.7B / 4B, three seeds, all arms, plus the layer ablation at 1.7B.
-3. One cloud point (an 8B dense model or Qwen4-35B-A3B on a single 80 GB GPU), only if stage 2 shows a signal or a clean null worth confirming at scale.
+3. The quantized-base ablation, at the best size from stage 2.
+4. One cloud point (an 8B dense model or Qwen4-35B-A3B on a single 80 GB GPU), only if stage 2 shows a signal or a clean null worth confirming at scale.
