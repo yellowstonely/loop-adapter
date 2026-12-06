@@ -4,14 +4,15 @@ set -euo pipefail
 MODEL=${MODEL:-Qwen/Qwen3-1.7B}
 CORE=${CORE:-10-18}          # 8 of 28 layers, middle third
 SEED=${SEED:-0}
+TRAIN_ARGS=${TRAIN_ARGS:-}      # e.g. "--batch-size 1 --grad-accum 16" on a 16 GB GPU
 TAG=$(basename "$MODEL")
 mkdir -p data runs
 
 [ -f data/$TAG.jsonl ] || python scripts/gen_traces.py --model "$MODEL" --out data/$TAG.jsonl
 
-python -m loop_adapter.train --model "$MODEL" --data data/$TAG.jsonl --core $CORE --seed $SEED \
+python -m loop_adapter.train --model "$MODEL" --data data/$TAG.jsonl --core $CORE --seed $SEED $TRAIN_ARGS \
   --out runs/$TAG/loop-s$SEED
-python -m loop_adapter.train --model "$MODEL" --data data/$TAG.jsonl --core $CORE --seed $SEED --control \
+python -m loop_adapter.train --model "$MODEL" --data data/$TAG.jsonl --core $CORE --seed $SEED $TRAIN_ARGS --control \
   --out runs/$TAG/control-s$SEED
 
 for BENCH in gsm8k math500; do

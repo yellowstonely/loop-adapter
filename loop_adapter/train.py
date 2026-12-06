@@ -153,6 +153,8 @@ def train(model: LoopedModel, rows, *, steps, batch_size, grad_accum, lr, entry_
         opt.zero_grad(set_to_none=True)
         rec = {"step": step + 1, "T": T, "grad_norm": gn, "sec": round(time.time() - t0, 1), **stats,
                **gate_stats(model)}
+        if torch.cuda.is_available():
+            rec["peak_gb"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
         history.append(rec)
         if (step + 1) % log_every == 0 or step == 0:
             log(json.dumps({k2: (round(v, 4) if isinstance(v, float) else v) for k2, v in rec.items()}))
