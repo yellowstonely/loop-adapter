@@ -43,6 +43,13 @@ control on the same problems.
    but only 8/18 to 9/18 on the task. Sub-2-bit is skipped for 0.6B to 4B models, which lose most of
    their math ability there.
 
+## Stage 1 result and Stage 1b
+
+Stage 1 (self-distilled data, KL 0.2 to stock) gave no loop effect and gates about 1.5% open
+([results/stage1](../results/stage1/README.md)). Stage 1b (`scripts/run_stage1b.sh`) changes only what
+the adapter can learn: correct solutions from Qwen3-4B to the problems Qwen3-1.7B solved at most 3 of 4
+times, KL off, and MATH-500 at 2,048 new tokens. The control trains on the same data.
+
 ## Stages
 
 1. Qwen3-1.7B, one seed, all arms: debug the pipeline end to end.

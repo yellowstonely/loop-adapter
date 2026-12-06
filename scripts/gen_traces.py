@@ -1,4 +1,4 @@
-"""Self-distilled SFT data: the stock model's own correct solutions (rejection sampling).
+"""SFT data by rejection sampling: correct solutions from the base model itself or from a teacher.
 
 Samples k solutions per training problem from the frozen base model with vLLM, keeps the
 problems with at least one correct solution, and writes one correct solution per problem.
@@ -6,6 +6,15 @@ Training on the model's own answers adds no outside knowledge, so a gain from th
 cannot come from a stronger teacher.
 
     python scripts/gen_traces.py --model Qwen/Qwen3-4B --out data/qwen3-4b.jsonl
+
+Teacher data for a smaller student, only on problems the student found hard:
+
+    python scripts/gen_traces.py --model Qwen/Qwen3-4B --hard-for data/Qwen3-1.7B.jsonl \
+        --max-pass 0.75 --out data/teacher-4b-hard.jsonl
+
+--hard-for reads a previous run of this script for the student: a problem is kept when the
+student solved at most --max-pass of its samples, or none (it is then absent from that file).
+The 1-pass control trains on the same data, so a teacher effect shows up in both arms.
 """
 
 import argparse
@@ -43,6 +52,8 @@ def main():
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--gpu-mem", type=float, default=0.85)
+    ap.add_argument("--hard-for", default=None, help="student's earlier output of this script")
+    ap.add_argument("--max-pass", type=float, default=0.75, help="keep problems the student solved at most this often")
     a = ap.parse_args()
 
     from vllm import LLM, SamplingParams
@@ -50,6 +61,11 @@ def main():
     rng = random.Random(a.seed)
     items = problems(a.max_math_level)
     rng.shuffle(items)
+    if a.hard_for:
+        with open(a.hard_for) as f:
+            student = {json.loads(l)["prompt"]: json.loads(l)["pass_k"] for l in f if l.strip()}
+        items = [it for it in items if student.get(it["question"] + PROMPT_SUFFIX, 0.0) <= a.max_pass]
+        print(json.dumps({"hard_problems": len(items)}))
     items = items[:a.limit] if a.limit else items
     llm = LLM(a.model, gpu_memory_utilization=a.gpu_mem, seed=a.seed, max_model_len=2048)
     tok = llm.get_tokenizer()
