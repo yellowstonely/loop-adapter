@@ -304,7 +304,9 @@ class LoopedModel(nn.Module):
         done = torch.zeros(input_ids.shape[0], dtype=torch.bool, device=input_ids.device)
         out, ids, mask = [], input_ids, attention_mask
         for _ in range(max_new_tokens):
-            logits = self.forward(ids, attention_mask=mask, T=T, cache=cache, use_cache=True)[:, -1].float()
+            # lm_head on the last position only: the full prefill logits (B x prompt x vocab) can take gigabytes
+            h = self.forward(ids, attention_mask=mask, T=T, cache=cache, use_cache=True, return_hidden=True)
+            logits = self.base.lm_head(h[:, -1]).float()
             nxt = _sample(logits, temperature, top_p, generator)
             nxt = torch.where(done, torch.full_like(nxt, pad), nxt)
             out.append(nxt)
