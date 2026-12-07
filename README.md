@@ -15,7 +15,13 @@ Status: **early**. The library and tests are done; experiments are in progress (
 **Stage 1 (Qwen3-1.7B, self-distilled data): no loop effect.** Neither T = 2 nor T = 3 beat the same
 LoRA at one pass on GSM8K or MATH-500, and the gates stayed about 1.5% open. Training on the model's own
 answers with a KL term toward the stock model left nothing for extra depth to learn. Full tables:
-[results/stage1](results/stage1/README.md). Stage 1b retries with teacher data on hard problems.
+[results/stage1](results/stage1/README.md).
+
+**Stage 1b (Qwen3-4B teacher on hard problems, no KL): gates open, a hint on MATH-500, no win over stock.**
+The gates opened about 3× further (gs1 0.053). On MATH-500 accuracy rises with passes: 1-pass control 70.2,
+T = 2 71.2, T = 3 72.6 (T = 3 vs control +29 / −17, p = 0.10, one seed). The teacher fine-tune itself costs the
+control about 2 points, so T = 3 only matches stock (72.6) at 1.7× its compute. Full tables:
+[results/stage1b](results/stage1b/README.md). Next: more seeds, and GRPO with looped rollouts.
 
 ## The adapter
 

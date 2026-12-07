@@ -49,6 +49,21 @@ def build_model(model_name, adapter, dtype, device):
     return m.eval()
 
 
+def generate_split(m, tok, prompts, device, **kw):
+    """Generate for a batch; on CUDA out-of-memory, halve the batch and retry. Each extra pass keeps its own
+    KV cache, so T = 3 at 2,048 new tokens needs about half the batch that T = 1 does."""
+    try:
+        enc = tok(prompts, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
+        return m.generate(enc["input_ids"], enc["attention_mask"], **kw).tolist()
+    except torch.OutOfMemoryError:
+        if len(prompts) == 1:
+            raise
+        torch.cuda.empty_cache()
+        h = len(prompts) // 2
+        a, b = generate_split(m, tok, prompts[:h], device, **kw), generate_split(m, tok, prompts[h:], device, **kw)
+        return a + b
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True)
@@ -82,10 +97,9 @@ def main(argv=None):
     results, t0 = [], time.time()
     for b in range(0, len(order), a.batch_size):
         idx = order[b:b + a.batch_size]
-        enc = tok([prompts[i] for i in idx], return_tensors="pt", padding=True, add_special_tokens=False).to(device)
-        new = m.generate(enc["input_ids"], enc["attention_mask"], T=a.T, max_new_tokens=a.max_new_tokens,
-                         temperature=a.temperature, eos_token_id=eos, generator=gen)
-        for row, i in zip(new.tolist(), idx):
+        new = generate_split(m, tok, [prompts[i] for i in idx], device, T=a.T, max_new_tokens=a.max_new_tokens,
+                             temperature=a.temperature, eos_token_id=eos, generator=gen)
+        for row, i in zip(new, idx):
             n_tok = next((k + 1 for k, t in enumerate(row) if t in eos), len(row))
             text = tok.decode(row[:n_tok], skip_special_tokens=True)
             results.append({"id": items[i]["id"], "correct": check(text, items[i]["gold"]), "tokens": n_tok,

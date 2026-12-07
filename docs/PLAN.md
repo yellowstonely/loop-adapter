@@ -50,6 +50,12 @@ Stage 1 (self-distilled data, KL 0.2 to stock) gave no loop effect and gates abo
 the adapter can learn: correct solutions from Qwen3-4B to the problems Qwen3-1.7B solved at most 3 of 4
 times, KL off, and MATH-500 at 2,048 new tokens. The control trains on the same data.
 
+Stage 1b result ([results/stage1b](../results/stage1b/README.md)): the gates opened (gs1 0.053 at step
+900, still rising). MATH-500: control 70.2, T = 2 71.2, T = 3 72.6, stock 72.6; T = 3 vs control p = 0.10.
+GSM8K: all fine-tuned arms 1–2 points below stock, loop no better than control. Verdict: a weak, unconfirmed
+pass trend on MATH-500 only. Next: seeds 1 and 2 for loop and control, then GRPO with looped rollouts
+(`scripts/run_grpo.sh`).
+
 ## Stages
 
 1. Qwen3-1.7B, one seed, all arms: debug the pipeline end to end.
