@@ -43,13 +43,18 @@ only about one learning rate per step.
 
 ```bash
 pip install -e ".[eval,dev]"
-pytest -q                                            # 20 tests on a tiny random Qwen3
+pytest -q                                            # 25 tests on a tiny random Qwen3
 
 python scripts/gen_traces.py --model Qwen/Qwen3-1.7B --out data/qwen3-1.7b.jsonl   # needs vllm
 python -m loop_adapter.train --model Qwen/Qwen3-1.7B --data data/qwen3-1.7b.jsonl --core 10-18 --out runs/loop
 python -m loop_adapter.train ... --control --out runs/control                       # same LoRA, no loop
 python -m loop_adapter.evaluate --model Qwen/Qwen3-1.7B --adapter runs/loop/final --T 3 --bench gsm8k --out runs/eval
+python -m loop_adapter.grpo --model Qwen/Qwen3-1.7B --adapter runs/loop/final --problems data/mixed.jsonl --out runs/grpo
 ```
+
+`loop_adapter/grpo.py` continues from an SFT adapter with GRPO on a correctness reward: answers are
+sampled from the looped model itself (same `T` for sampling and the update), group-normalised
+advantages, one on-policy update per batch (so no clipping), no KL term. The control gets the same GRPO at `T = 1`.
 
 ```python
 from transformers import AutoModelForCausalLM
