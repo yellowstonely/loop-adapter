@@ -1,0 +1,32 @@
+{
+ "args": {
+  "model": "Qwen/Qwen3-1.7B",
+  "data": "data/Qwen3-4B-hard-for-Qwen3-1.7B.jsonl",
+  "out": "runs/Qwen3-1.7B-1b/loop-s0",
+  "core": "10-18",
+  "control": false,
+  "max_train_passes": 3,
+  "t2_prob": 0.65,
+  "entry_rank": 64,
+  "lora_rank": 16,
+  "no_coda_lora": false,
+  "steps": 900,
+  "batch_size": 1,
+  "grad_accum": 16,
+  "max_len": 2048,
+  "lr": 3e-05,
+  "entry_lr": 0.0001,
+  "gate_lr_mult": 20.0,
+  "wd": 0.01,
+  "lam_kl": 0.0,
+  "lam_margin": 0.0,
+  "margin": 0.0,
+  "seed": 0,
+  "save_every": 0,
+  "no_grad_ckpt": false,
+  "dtype": "bfloat16"
+ },
+ "rows": 3620,
+ "dropped": 0,
+ "adapter_params": 12001280
+}
