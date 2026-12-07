@@ -132,7 +132,8 @@ def main(argv=None):
                     help="JSONL with prompt (already ending in the boxed-answer instruction), gold and src")
     ap.add_argument("--out", required=True)
     ap.add_argument("--steps", type=int, default=150)
-    ap.add_argument("--prompts-per-step", type=int, default=8)
+    ap.add_argument("--prompts-per-step", type=int, default=4,
+                    help="32 sequences of up to ~1.2k tokens keep the looped KV cache under ~7 GB for a 1.7B model")
     ap.add_argument("--group-size", type=int, default=8)
     ap.add_argument("--max-new-tokens", type=int, default=1024)
     ap.add_argument("--temperature", type=float, default=1.0)
