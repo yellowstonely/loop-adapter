@@ -53,8 +53,12 @@ times, KL off, and MATH-500 at 2,048 new tokens. The control trains on the same 
 Stage 1b result ([results/stage1b](../results/stage1b/README.md)): the gates opened (gs1 0.053 at step
 900, still rising). MATH-500: control 70.2, T = 2 71.2, T = 3 72.6, stock 72.6; T = 3 vs control p = 0.10.
 GSM8K: all fine-tuned arms 1–2 points below stock, loop no better than control. Verdict: a weak, unconfirmed
-pass trend on MATH-500 only. Next: seeds 1 and 2 for loop and control, then GRPO with looped rollouts
-(`scripts/run_grpo.sh`).
+pass trend on MATH-500 only.
+
+GRPO result ([results/grpo](../results/grpo/README.md)), 150 steps on the 1b adapters, seed 0: flat reward,
+gates unchanged (gs1 0.0526 → 0.0528). MATH-500 control 71.2, T = 2 72.6, T = 3 74.0 (vs control p = 0.09,
+vs stock p = 0.47); GSM8K no loop benefit. GRPO adds about a point to each arm, not significant. Next: seeds
+1 and 2 for loop and control (1b SFT + GRPO) to test whether the MATH-500 pass trend holds.
 
 ## Stages
 

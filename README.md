@@ -21,7 +21,13 @@ answers with a KL term toward the stock model left nothing for extra depth to le
 The gates opened about 3× further (gs1 0.053). On MATH-500 accuracy rises with passes: 1-pass control 70.2,
 T = 2 71.2, T = 3 72.6 (T = 3 vs control +29 / −17, p = 0.10, one seed). The teacher fine-tune itself costs the
 control about 2 points, so T = 3 only matches stock (72.6) at 1.7× its compute. Full tables:
-[results/stage1b](results/stage1b/README.md). Next: more seeds, and GRPO with looped rollouts.
+[results/stage1b](results/stage1b/README.md).
+
+**GRPO on top of Stage 1b (150 steps, looped rollouts): barely moves either model.** Reward stayed flat and
+the gates did not move. MATH-500: control 71.2, T = 2 72.6, T = 3 74.0 (stock 72.6). T = 3 vs control is
++37 / −23 (p = 0.09); T = 3 vs stock is +38 / −31 (p = 0.47). The same control < T = 2 < T = 3 order as Stage 1b,
+but on the same seed, so not an independent replication. GSM8K: no loop benefit. Full tables:
+[results/grpo](results/grpo/README.md). Next: seeds 1 and 2.
 
 ## The adapter
 
