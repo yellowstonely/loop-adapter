@@ -58,10 +58,10 @@ def generate_split(m, tok, prompts, device, **kw):
     except torch.OutOfMemoryError:
         if len(prompts) == 1:
             raise
-        torch.cuda.empty_cache()
-        h = len(prompts) // 2
-        a, b = generate_split(m, tok, prompts[:h], device, **kw), generate_split(m, tok, prompts[h:], device, **kw)
-        return a + b
+    # Retry outside the except block: inside it the exception's traceback keeps the failed attempt's KV cache alive.
+    torch.cuda.empty_cache()
+    h = len(prompts) // 2
+    return generate_split(m, tok, prompts[:h], device, **kw) + generate_split(m, tok, prompts[h:], device, **kw)
 
 
 def main(argv=None):
