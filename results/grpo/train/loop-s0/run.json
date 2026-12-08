@@ -1,0 +1,21 @@
+{
+ "args": {
+  "model": "Qwen/Qwen3-1.7B",
+  "adapter": "runs/Qwen3-1.7B-1b/loop-s0/final",
+  "problems": "data/Qwen3-1.7B-mixed.jsonl",
+  "out": "runs/Qwen3-1.7B-grpo/loop-s0",
+  "steps": 150,
+  "prompts_per_step": 4,
+  "group_size": 8,
+  "max_new_tokens": 1024,
+  "temperature": 1.0,
+  "lr": 1e-05,
+  "entry_lr": 5e-05,
+  "gate_lr_mult": 20.0,
+  "wd": 0.0,
+  "seed": 0,
+  "save_every": 50,
+  "dtype": "bfloat16"
+ },
+ "problems": 3062
+}
