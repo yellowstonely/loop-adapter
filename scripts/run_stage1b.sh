@@ -27,8 +27,9 @@ python -m loop_adapter.train --model "$MODEL" --data $DATA --core $CORE --seed $
   --control --out $OUT/control-s$SEED
 
 for BENCH in gsm8k math500; do
+  [ -f $OUT/eval/$BENCH/stock-2048/summary.json ] || \
   python -m loop_adapter.evaluate --model "$MODEL" --bench $BENCH --T 1 --max-new-tokens 2048 \
-    --out $OUT/eval/$BENCH/stock-2048
+    --out $OUT/eval/$BENCH/stock-2048   # the stock eval does not depend on the seed
   python -m loop_adapter.evaluate --model "$MODEL" --bench $BENCH --T 1 --max-new-tokens 2048 \
     --adapter $OUT/control-s$SEED/final --out $OUT/eval/$BENCH/control-s$SEED
   for T in 2 3; do
