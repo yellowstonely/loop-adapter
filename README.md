@@ -27,7 +27,13 @@ control about 2 points, so T = 3 only matches stock (72.6) at 1.7× its compute.
 the gates did not move. MATH-500: control 71.2, T = 2 72.6, T = 3 74.0 (stock 72.6). T = 3 vs control is
 +37 / −23 (p = 0.09); T = 3 vs stock is +38 / −31 (p = 0.47). The same control < T = 2 < T = 3 order as Stage 1b,
 but on the same seed, so not an independent replication. GSM8K: no loop benefit. Full tables:
-[results/grpo](results/grpo/README.md). Next: seeds 1 and 2.
+[results/grpo](results/grpo/README.md).
+
+**Three seeds (Stage 1b + GRPO, seeds 0–2): a possible 1.5-point MATH-500 edge, not established.**
+MATH-500 mean over seeds: stock 72.6, GRPO control 70.3, GRPO loop T = 3 71.9 (per-seed gaps +2.8, −0.2, +2.0;
+pooled sign test p = 0.10). Seed 0's 74.0 was the lucky seed. No fine-tuned arm beats stock, and on GSM8K
+the loop arms are below stock (p ≤ 0.012). Gates reach the same value on every seed. Full tables:
+[results/seeds](results/seeds/README.md). About 8 seeds would be needed to resolve a 1.5-point effect.
 
 ## The adapter
 

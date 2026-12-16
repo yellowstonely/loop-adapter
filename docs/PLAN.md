@@ -60,6 +60,11 @@ gates unchanged (gs1 0.0526 → 0.0528). MATH-500 control 71.2, T = 2 72.6, T = 
 vs stock p = 0.47); GSM8K no loop benefit. GRPO adds about a point to each arm, not significant. Next: seeds
 1 and 2 for loop and control (1b SFT + GRPO) to test whether the MATH-500 pass trend holds.
 
+Three-seed result ([results/seeds](../results/seeds/README.md)): MATH-500 GRPO loop T = 3 0.719 ± 0.020 vs
+control 0.703 ± 0.008 (pooled p = 0.098), stock 0.726; Stage 1b T = 3 vs control p = 0.26. GSM8K loop arms
+below stock. Verdict at 1.7B: at most a small effect (~1.5 points on MATH-500) that does not beat the
+untouched model. Resolving it needs ~8 seeds (~60 more GPU-hours); a larger base model is the other option.
+
 ## Stages
 
 1. Qwen3-1.7B, one seed, all arms: debug the pipeline end to end.
