@@ -110,8 +110,10 @@ class LoRALinear(nn.Module):
 
 
 def _wrap_lora(layer: nn.Module, cfg: LoopConfig, gen: torch.Generator) -> list[LoRALinear]:
-    """Replace the target linear layers inside one decoder layer with LoRALinear."""
+    """Replace the target linear layers inside one decoder layer with LoRALinear (none when lora_rank is 0)."""
     wrapped = []
+    if cfg.lora_rank == 0:  # bridges only: the loop trains just the workspace entries and gates
+        return wrapped
     for name, module in list(layer.named_modules()):
         for child_name, child in list(module.named_children()):
             # nn.Linear, or a quantized replacement that keeps in_features / out_features
