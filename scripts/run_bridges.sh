@@ -10,6 +10,7 @@ CORE=${CORE:-10-18}
 SEEDS=${SEEDS:-"0 1 2"}
 TRAIN_ARGS=${TRAIN_ARGS:-}
 GRPO_ARGS=${GRPO_ARGS:-}
+GRPO=${GRPO:-1}               # 0: phase 1 only
 TAG=$(basename "$MODEL")
 DATA=data/$(basename "$TEACHER")-hard-for-$TAG.jsonl
 SFT=runs/$TAG-1b
@@ -31,6 +32,7 @@ for S in $SEEDS; do
   evals $SFT/bridges-s$S/final $SFT/eval
 done
 
+[ "$GRPO" = 1 ] || exit 0
 [ -f data/$TAG-mixed.jsonl ] || { echo "data/$TAG-mixed.jsonl missing: run scripts/run_grpo.sh once"; exit 1; }
 for S in $SEEDS; do
   [ -d $RL/bridges-s$S/final ] || python -m loop_adapter.grpo --model "$MODEL" --adapter $SFT/bridges-s$S/final \
