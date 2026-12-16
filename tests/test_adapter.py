@@ -135,3 +135,14 @@ def test_init_equals_stock_sdpa():
         ref = base(x).logits
         m = LoopedModel(copy.deepcopy(base), LoopConfig(core_start=2, core_end=4))
         assert torch.equal(m(x, T=3), ref)
+
+
+def test_bridges_only_trains_just_entry_and_gates():
+    m = LoopedModel(tiny(), LoopConfig(core_start=2, core_end=4, lora_targets=(), coda_lora=False))
+    assert not m.core_loras and not m.coda_loras
+    names = [n for n, p in m.named_parameters() if p.requires_grad]
+    assert names and all("lora" not in n.lower() for n in names)
+    x = torch.randint(0, 64, (2, 7))
+    with torch.no_grad():
+        stock = m.stock_logits(x)
+        assert torch.allclose(m(x, T=1), stock, atol=1e-5)  # no LoRA: one pass is the stock model

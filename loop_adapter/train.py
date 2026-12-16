@@ -187,6 +187,8 @@ def main(argv=None):
     ap.add_argument("--entry-rank", type=int, default=64)
     ap.add_argument("--lora-rank", type=int, default=16)
     ap.add_argument("--no-coda-lora", action="store_true")
+    ap.add_argument("--no-lora", action="store_true",
+                    help="bridges only: no core or coda LoRA, train just the entry blocks and gates")
     ap.add_argument("--steps", type=int, default=900)
     ap.add_argument("--batch-size", type=int, default=2)
     ap.add_argument("--grad-accum", type=int, default=8)
@@ -212,7 +214,10 @@ def main(argv=None):
     base = AutoModelForCausalLM.from_pretrained(a.model, dtype=getattr(torch, a.dtype)).to(device)
     c0, c1 = (int(x) for x in a.core.split("-"))
     cfg = LoopConfig(core_start=c0, core_end=c1, max_passes=a.max_train_passes, entry_rank=a.entry_rank,
-                     lora_rank=a.lora_rank, coda_lora=not a.no_coda_lora, control=a.control, seed=a.seed)
+                     lora_rank=a.lora_rank, coda_lora=not (a.no_coda_lora or a.no_lora), control=a.control,
+                     seed=a.seed, **({"lora_targets": ()} if a.no_lora else {}))
+    if a.no_lora and a.control:
+        raise SystemExit("--no-lora with --control trains nothing; T = 1 is the stock model")
     model = LoopedModel(base, cfg)
     model.gradient_checkpointing = not a.no_grad_ckpt
     pairs = load_pairs(a.data)
