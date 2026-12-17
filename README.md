@@ -35,6 +35,12 @@ pooled sign test p = 0.10). Seed 0's 74.0 was the lucky seed. No fine-tuned arm 
 the loop arms are below stock (p ≤ 0.012). Gates reach the same value on every seed. Full tables:
 [results/seeds](results/seeds/README.md). About 8 seeds would be needed to resolve a 1.5-point effect.
 
+**Bridges only (no core or coda LoRA, seeds 0–2): the gates barely open further and the loop still doesn't help.**
+Titus found that removing the layer LoRAs opened his Qwen4 gates about 13×. Here gs1 goes from 0.053 to 0.061.
+With no LoRA, T = 1 is the stock model itself, so this is the cleanest test of the extra passes: MATH-500
+T = 2 70.9, T = 3 71.3 vs stock 72.6; GSM8K T = 3 81.8 vs 83.1 (p = 0.017). Full tables:
+[results/bridges](results/bridges/README.md).
+
 ## The adapter
 
 Before each extra pass, a **workspace entry** builds the core's input from the anchor `a` (the

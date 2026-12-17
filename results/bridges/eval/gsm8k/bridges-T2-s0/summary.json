@@ -1,0 +1,16 @@
+{
+ "model": "Qwen/Qwen3-1.7B",
+ "adapter": "runs/Qwen3-1.7B-1b/bridges-s0/final",
+ "T": 2,
+ "bench": "gsm8k",
+ "n": 1319,
+ "accuracy": 0.8339651250947687,
+ "mean_tokens": 315.5526914329037,
+ "capped": 4,
+ "layer_applications_per_token": 36,
+ "relative_compute": 405.7106032708762,
+ "max_new_tokens": 2048,
+ "temperature": 0.0,
+ "seed": 0,
+ "seconds": 1094
+}

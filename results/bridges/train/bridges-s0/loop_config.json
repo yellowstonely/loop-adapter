@@ -1,0 +1,20 @@
+{
+ "core_start": 10,
+ "core_end": 18,
+ "max_passes": 3,
+ "entry_rank": 64,
+ "lora_rank": 0,
+ "lora_alpha": 32.0,
+ "lora_targets": [
+  "q_proj",
+  "k_proj",
+  "v_proj",
+  "o_proj",
+  "gate_proj",
+  "up_proj",
+  "down_proj"
+ ],
+ "coda_lora": false,
+ "control": false,
+ "seed": 0
+}

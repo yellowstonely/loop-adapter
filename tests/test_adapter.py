@@ -146,3 +146,15 @@ def test_bridges_only_trains_just_entry_and_gates():
     with torch.no_grad():
         stock = m.stock_logits(x)
         assert torch.allclose(m(x, T=1), stock, atol=1e-5)  # no LoRA: one pass is the stock model
+def test_bridges_only_has_no_lora_and_t1_is_stock():
+    base = tiny()
+    x = ids()
+    with torch.no_grad():
+        ref = base(x).logits
+    m = LoopedModel(copy.deepcopy(base), LoopConfig(core_start=2, core_end=4, lora_rank=0, coda_lora=False))
+    assert m.adapter_parameters("lora") == [] and all(k.startswith("entries.") for k in m.adapter_state_dict())
+    with torch.no_grad():
+        for e in m.entries:
+            e.g_s.fill_(0.5)
+        assert torch.equal(m(x, T=1), ref)  # nothing but the bridges, which act only from pass 2
+        assert not torch.allclose(m(x, T=2), ref)
