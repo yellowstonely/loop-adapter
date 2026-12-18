@@ -71,3 +71,10 @@ untouched model. Resolving it needs ~8 seeds (~60 more GPU-hours); a larger base
 2. Qwen3-0.6B / 1.7B / 4B, three seeds, all arms, plus the layer ablation at 1.7B.
 3. The quantized-base ablation, at the best size from stage 2.
 4. One cloud point (an 8B dense model or Qwen4-35B-A3B on a single 80 GB GPU), only if stage 2 shows a signal or a clean null worth confirming at scale.
+
+## Outcome (2026-12-18)
+
+Stopped after the bridges-only ablation. At Qwen3-1.7B no loop arm beat stock in any setup (Stage 1, 1b, GRPO,
+3 seeds, bridges only), and the extra passes alone cost 1–2 points. Titus's controlled Qwen4-35B re-test also
+tied stock. Stages 2–4 above (more sizes, the layer and quantized-base ablations, the cloud point) were not run;
+the repo is published as a controlled negative result.
